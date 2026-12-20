@@ -1,0 +1,22 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.tfvars.json
+
+# Secrets & Keys
+*.pem
+*.key
+*.crt
+.aws/
+.env
+
+# Python / Ansible
+__pycache__/
+*.pyc
+*.retry
+
+# OS / Editor
+.DS_Store
+.vscode/
