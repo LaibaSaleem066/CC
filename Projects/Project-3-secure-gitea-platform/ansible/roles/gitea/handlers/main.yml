@@ -1,0 +1,2 @@
+- name: Restart gitea
+  command: docker compose -f /opt/gitea/docker-compose.yml up -d --force-recreate

@@ -1,0 +1,19 @@
+- name: Create persistent Gitea data directory
+  file:
+    path: /opt/gitea/data
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0755"
+
+- name: Deploy Docker Compose file for Gitea
+  template:
+    src: docker-compose.yml.j2
+    dest: /opt/gitea/docker-compose.yml
+    mode: "0644"
+  notify: Restart gitea
+
+- name: Start Gitea Compose stack
+  command: docker compose -f /opt/gitea/docker-compose.yml up -d
+  register: gitea_up
+  changed_when: "'Started' in gitea_up.stdout or 'Created' in gitea_up.stdout"

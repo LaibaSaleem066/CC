@@ -1,0 +1,65 @@
+- name: Install Nginx, OpenSSL and UFW
+  apt:
+    name:
+      - nginx
+      - openssl
+      - ufw
+    state: present
+
+- name: Generate self-signed TLS certificate
+  command: >
+    openssl req -x509 -nodes -days 365 -newkey rsa:2048
+    -keyout /etc/ssl/private/gitea-selfsigned.key
+    -out /etc/ssl/certs/gitea-selfsigned.crt
+    -subj "/C=AU/ST=NSW/L=Sydney/O=Project3/CN={{ ansible_host }}"
+  args:
+    creates: /etc/ssl/certs/gitea-selfsigned.crt
+
+- name: Deploy Nginx config for Gitea HTTPS
+  template:
+    src: gitea.conf.j2
+    dest: /etc/nginx/sites-available/gitea
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Enable Gitea Nginx site
+  file:
+    src: /etc/nginx/sites-available/gitea
+    dest: /etc/nginx/sites-enabled/gitea
+    state: link
+  notify: Reload nginx
+
+- name: Remove default Nginx site
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Ensure Nginx is running and enabled
+  service:
+    name: nginx
+    state: started
+    enabled: yes
+
+- name: Allow SSH in UFW
+  ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+
+- name: Allow HTTP in UFW
+  ufw:
+    rule: allow
+    port: "80"
+    proto: tcp
+
+- name: Allow HTTPS in UFW
+  ufw:
+    rule: allow
+    port: "443"
+    proto: tcp
+
+- name: Enable UFW firewall
+  ufw:
+    state: enabled
+    policy: deny

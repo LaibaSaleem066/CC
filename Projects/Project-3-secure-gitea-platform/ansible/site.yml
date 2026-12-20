@@ -1,0 +1,8 @@
+- name: Configure Secure Gitea Platform
+  hosts: gitea
+  become: yes
+  roles:
+    - docker
+    - gitea
+    - nginx_tls
+    - backup
