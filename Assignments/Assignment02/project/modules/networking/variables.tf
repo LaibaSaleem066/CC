@@ -1,0 +1,24 @@
+variable "vpc_cidr_block" {
+  description = "CIDR block for the VPC"
+  type        = string
+}
+
+variable "subnet_cidr_block" {
+  description = "CIDR block for the public subnet"
+  type        = string
+}
+
+variable "availability_zone" {
+  description = "Availability Zone for the public subnet"
+  type        = string
+}
+
+variable "env_prefix" {
+  description = "Environment prefix for naming and tagging resources"
+  type        = string
+}
+
+variable "common_tags" {
+  description = "Common tags applied to all networking resources"
+  type        = map(string)
+}
